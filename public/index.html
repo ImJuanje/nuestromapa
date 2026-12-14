@@ -60,6 +60,8 @@ button{min-height:44px;touch-action:manipulation}input,select,textarea{font-size
 dialog{width:min(88vw,340px);background:#14141c;color:var(--tx);border:1px solid var(--li);border-top:4px solid var(--rel);border-radius:16px;padding:1.2rem}
 dialog::backdrop{background:#05050aaa;backdrop-filter:blur(3px)}dialog p{margin:0 0 1rem;font-weight:700}
 .quien{display:flex;align-items:center;gap:.5rem}.quien .ic{width:40px;height:40px}.quien .ic+.ic{margin-left:-1rem}
+.trofeo{right:auto;left:1rem;background:var(--prin);font-size:1.5rem}
+.li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--li);padding:.6rem 0}.li>div{flex:1;min-width:0;overflow-wrap:anywhere}.li progress{width:100%;accent-color:var(--rel)}.li button{padding:.4rem .7rem;font-size:.85rem}
 </style></head><body>
 
 <dialog id="dlg"><p id="dm-t"></p><div class="row"><button class="g" id="dm-no">Cancelar</button><button id="dm-si">Vale</button></div></dialog>
@@ -93,6 +95,11 @@ dialog::backdrop{background:#05050aaa;backdrop-filter:blur(3px)}dialog p{margin:
     <div class="row"><button class="g" id="sc2">Cancelar</button><button id="mk">Crear misión</button></div>
   </div>
   <div class="sheet" id="avs" hidden><label>Tu avatar</label><div id="av2"></div><div class="row"><button class="g" id="avx">Cancelar</button><button id="avok">Guardar</button></div></div>
+  <div class="sheet" id="pan" hidden><div class="tabs" id="ptabs"><button class="g on" data-v="premios">Premios</button><button class="g" data-v="hist">Histórico</button></div>
+    <div id="v-premios"><div id="lp"></div><label for="pt">Nuevo premio</label><input id="pt" maxlength="60" placeholder="Ej: Masaje de 20 minutos">
+      <label for="pc">Cada cuántos ♥</label><input id="pc" type="number" inputmode="numeric" min="1" max="999" value="10"><button id="padd" style="width:100%">Añadir premio</button></div>
+    <div id="v-hist" hidden></div><button class="g" id="pcl" style="width:100%;margin-top:.8rem">Cerrar</button></div>
+  <button class="fab trofeo" id="tro" aria-label="Premios e histórico">🏆</button>
   <button class="fab" id="fab" aria-label="Nueva misión">+</button>
 </div>
 
@@ -183,6 +190,7 @@ function render(){
     let k=mks[m.id];if(!k){const el=document.createElement('div');el.onclick=e=>{e.stopPropagation();abre(m.id)};
       k=mks[m.id]=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([m.lng,m.lat]).addTo(map)}
     const el=k.getElement();el.classList.add('mk');el.classList.toggle('done',m.hecha);el.style.setProperty('--c',t.c);el.innerHTML=pin(t.g)}
+  if(!$('#pan').hidden)panel();
   if(sel)abre(sel)}
 
 function abre(id){const m=P.misiones.find(x=>x.id==id);if(!m){cierra();return}
@@ -190,7 +198,7 @@ function abre(id){const m=P.misiones.find(x=>x.id==id);if(!m){cierra();return}
   const sub=m.tipo=='rel'?`+♥ ${esc(cr?.nombre)} apreciará`:`ⓘ ${esc(paraTxt(m))}`;
   c.innerHTML=`<div class="t"><i>${t.g}</i><div><h3>${esc(m.titulo)}</h3><small class="su">${t.n} · +${PTS[m.tipo]} ♥</small></div></div>
     <div class="sub quien">${(m.tipo=='rel'?[cr]:mb(m.para)?[mb(m.para)]:P.miembros).map(x=>x?ic(x.avatar):'').join('')}<span>${sub}</span></div>${m.desc?`<p>${esc(m.desc)}</p>`:'<p></p>'}
-    ${m.hecha?`<p class="su">✔ Hecha por ${esc(mb(m.por)?.nombre)}</p>`:''}
+    ${m.hecha?`<p class="su">✔ Hecha por ${esc(mb(m.por)?.nombre)}. Pasa al histórico en ${Math.max(1,Math.ceil((m.hechaEn+6e5-Date.now())/6e4))} min</p>`:''}
     <div class="row"><button class="g" data-x="borrar">Borrar</button>${m.hecha?'<button class="g" data-x="deshacer">Deshacer</button>':'<button data-x="hecha" style="background:var(--c);color:#14141c">Completada ✔</button>'}</div>`;
   c.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;
     if(b.dataset.x=='borrar'&&!await modal('¿Borrar esta misión?','Borrar'))return;
@@ -238,6 +246,23 @@ $('#avok').onclick=async()=>{try{P=(await api('avatar',{avatar:nuevo})).partida;
 $('#mk').onclick=async()=>{const titulo=$('#ti').value.trim();if(!titulo){$('#ti').focus();return}
   const c=map.getCenter(),p=draft||{lat:c.lat,lng:c.lng};
   try{P=(await api('mision',{mision:{tipo,titulo,desc:$('#de').value.trim(),para:$('#pa').value,lat:p.lat,lng:p.lng}})).partida;draft=null;cierraForm();render()}catch(e){modal(e.message)}};
+
+/* ---------- Premios e histórico ---------- */
+const fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function panel(){
+  $('#lp').innerHTML=P.premios.map(r=>`<div class="li"><div><b>${esc(r.titulo)}</b><br><small class="su">Cada ${r.cada} ♥</small>${P.miembros.map(m=>{
+      const n=Math.max(0,(P.pts[m.id]||0)-(r.base[m.id]||0)),libres=Math.max(0,Math.floor(n/r.cada)-P.canjes.filter(c=>c.premio==r.id&&c.por==m.id).length);
+      return `<div class="quien">${ic(m.avatar)}<progress max="${r.cada}" value="${n%r.cada}"></progress><small>${n%r.cada}/${r.cada}</small>${libres?(m.id==ses.id?`<button data-c="${r.id}">Canjear (${libres})</button>`:`<small>🎁 ${libres}</small>`):''}</div>`}).join('')}</div><button class="g" data-q="${r.id}" aria-label="Quitar premio">✕</button></div>`).join('')||'<p class="su">Aún no hay premios. Cread el primero.</p>';
+  const items=[...P.misiones.filter(m=>m.hecha),...P.hist].map(m=>({en:m.hechaEn,por:m.por,t:`${TIPOS[m.tipo].g} ${m.titulo}`,x:`+${PTS[m.tipo]} ♥`})).concat(P.canjes.map(c=>({en:c.en,por:c.por,t:`🎁 ${c.titulo}`,x:'Canjeado'}))).sort((a,b)=>b.en-a.en);
+  $('#v-hist').innerHTML=items.map(i=>`<div class="li"><div><b>${esc(i.t)}</b><br><small class="su">${esc(mb(i.por)?.nombre)}, ${fecha(i.en)}</small></div><small>${i.x}</small></div>`).join('')||'<p class="su">Completad una misión y aparecerá aquí.</p>'}
+async function accion(a,d){try{P=(await api(a,d)).partida;render();return true}catch(e){modal(e.message);return false}}
+$('#tro').onclick=()=>{if(placing)return;cierra();$('#pan').hidden=false;panel()};
+$('#pcl').onclick=()=>$('#pan').hidden=true;
+$('#ptabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('#ptabs button').forEach(x=>x.classList.toggle('on',x==b));$('#v-premios').hidden=b.dataset.v!='premios';$('#v-hist').hidden=b.dataset.v!='hist'};
+$('#padd').onclick=async()=>{if(await accion('premio',{titulo:$('#pt').value,cada:$('#pc').value}))$('#pt').value=''};
+$('#lp').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){if(await modal('¿Canjear este premio?','Canjear'))accion('canjear',{pid:b.dataset.c})}
+  else if(await modal('¿Quitar este premio?','Quitar'))accion('quitarpremio',{pid:b.dataset.q})};
 
 /* ---------- Compartir ---------- */
 $('#cd').onclick=async()=>{const t=`Únete a mi partida en Nuestro Mapa: ${location.origin}/?c=${P.code} (código ${P.code})`;
