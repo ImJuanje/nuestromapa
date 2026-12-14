@@ -2,9 +2,10 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Nuestro Mapa</title>
-<meta name="theme-color" content="#0e0e14">
+<meta name="theme-color" content="#170b2e">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#0e0e14;--card:rgba(18,18,26,.95);--tx:#f4f4f8;--su:#9a9aae;--li:#2c2c3a;--rel:#ff3d8b;--prin:#ffc21a;--sec:#31d0e0}
 *{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -62,6 +63,33 @@ dialog::backdrop{background:#05050aaa;backdrop-filter:blur(3px)}dialog p{margin:
 .quien{display:flex;align-items:center;gap:.5rem}.quien .ic{width:40px;height:40px}.quien .ic+.ic{margin-left:-1rem}
 .trofeo{right:auto;left:1rem;background:var(--prin);font-size:1.5rem}
 .li{display:flex;gap:.6rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--li);padding:.6rem 0}.li>div{flex:1;min-width:0;overflow-wrap:anywhere}.li progress{width:100%;accent-color:var(--rel)}.li button{padding:.4rem .7rem;font-size:.85rem}
+/* ---- estética atardecer ---- */
+:root{--bg:#170b2e;--card:rgba(32,16,60,.88);--tx:#fff6fb;--su:#c3aede;--li:#ffffff24;--rel:#ff3d8b;--prin:#ffc247;--sec:#3ee6e0;--neon:linear-gradient(100deg,#ff3d8b,#ff8a4c)}
+body{font-family:Outfit,system-ui,sans-serif}
+#ob{max-width:none;padding-left:max(1.2rem,calc(50% - 220px));padding-right:max(1.2rem,calc(50% - 220px));background:linear-gradient(#170b2e 0,#4a1762 130px,#b8327a 230px,#170b2e 420px)}
+#ob::before{content:"";display:block;width:150px;height:105px;margin:0 auto -18px;border-radius:150px 150px 0 0;background:linear-gradient(#ffe27a,#ff3d8b);-webkit-mask:repeating-linear-gradient(#000 0 14px,#0000 14px 18px);mask:repeating-linear-gradient(#000 0 14px,#0000 14px 18px)}
+#ob h1{font:400 clamp(3rem,17vw,4.6rem)/.95 Anton,Impact,sans-serif;text-align:center;transform:rotate(-3deg);text-shadow:0 4px 0 #ff3d8b,0 0 34px #ff3d8bcc}#ob h1 b{display:block;color:#ffe27a;font-weight:400}
+#ob>p.su{text-align:center;color:#fff}
+label{text-transform:none;letter-spacing:0;font-size:.9rem}
+button{background:var(--neon);border-radius:99px;box-shadow:0 4px 18px #ff3d8b55;transition:transform .1s}button:active{transform:scale(.95)}
+button.g{background:#ffffff12;box-shadow:none}
+input,select,textarea{background:#ffffff10;border-radius:14px}option{background:#20103c}
+.res button,.ed button{border-radius:14px}.res button{background:#ffffff10;box-shadow:none}
+.on{background:#ff3d8b33!important}
+.hud>*,.card,.sheet,dialog{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--li);border-radius:20px}
+.card,.sheet,dialog{border-top:4px solid var(--c,var(--rel));box-shadow:0 -6px 40px #ff3d8b40}.sheet{border-radius:28px 28px 0 0}
+.card h3{font:400 1.35rem/1.15 Anton,Impact,sans-serif;text-transform:none;letter-spacing:.02em}.card .t i{background:#ffffff14;color:var(--c);border-radius:14px}
+.cod{color:var(--prin)}.li b{font-weight:800}
+#app::after{box-shadow:inset 0 0 120px #3b0b55cc}
+.fab{width:64px;height:64px;background:var(--neon);border:2px solid #fff}.trofeo{background:linear-gradient(135deg,#ffe27a,#ff8a4c)}
+.pin{box-shadow:0 0 18px var(--c);border:2px solid #fff}.in{background:#20103c;color:var(--c)}
+#banner{background:#ffe27a;color:#2a1040}
+#win{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-content:center;text-align:center;background:#170b2ecc;animation:fade 2.8s forwards}
+#win b{font:400 clamp(3rem,16vw,5rem)/1 Anton,Impact,sans-serif;color:#ffe27a;text-shadow:0 5px 0 #ff3d8b,0 0 40px #ff3d8b;animation:boom .5s cubic-bezier(.2,2,.4,1)}
+#win span{font-weight:800;font-size:1.2rem;padding:.8rem 1.5rem}
+#win i{position:absolute;bottom:-40px;font-style:normal;color:#ff3d8b;animation:sube 2.4s ease-in forwards}
+@keyframes boom{from{transform:scale(3) rotate(-12deg);opacity:0}}@keyframes fade{80%{opacity:1}to{opacity:0}}@keyframes sube{to{transform:translateY(-105vh) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){#win i{display:none}#win b,.mk.draft .pin{animation:none}}
 </style></head><body>
 
 <dialog id="dlg"><p id="dm-t"></p><div class="row"><button class="g" id="dm-no">Cancelar</button><button id="dm-si">Vale</button></div></dialog>
@@ -160,16 +188,16 @@ const c0=new URLSearchParams(location.search).get('c');if(c0){document.querySele
 /* ---------- Mapa con estilo propio sobre OpenFreeMap ---------- */
 const W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],8,a,14,b,18,c],cl=l=>['match',['get','class'],l,true,false];
 const ESTILO={version:8,sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
-  {id:'bg',type:'background',paint:{'background-color':'#e8e9ec'}},
-  {id:'verde',type:'fill',source:'o','source-layer':'landcover',filter:cl(['grass','wood']),paint:{'fill-color':'#b9e2a8'}},
-  {id:'parque',type:'fill',source:'o','source-layer':'park',paint:{'fill-color':'#b9e2a8'}},
-  {id:'arena',type:'fill',source:'o','source-layer':'landcover',filter:cl(['sand']),paint:{'fill-color':'#f3dd8a'}},
-  {id:'agua',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#35c3cf'}},
-  {id:'edif',type:'fill',source:'o','source-layer':'building',minzoom:14,paint:{'fill-color':'#d2d4da'}},
-  {id:'calle',type:'line',source:'o','source-layer':'transportation',filter:cl(['minor','service','track']),layout:{'line-cap':'round'},paint:{'line-color':'#fff','line-width':W(.2,1.6,8)}},
-  {id:'calle2',type:'line',source:'o','source-layer':'transportation',filter:cl(['primary','secondary','tertiary']),layout:{'line-cap':'round'},paint:{'line-color':'#fff','line-width':W(.6,3.2,14)}},
-  {id:'via-b',type:'line',source:'o','source-layer':'transportation',filter:cl(['motorway','trunk']),paint:{'line-color':'#c99a1c','line-width':W(1.4,6,22)}},
-  {id:'via',type:'line',source:'o','source-layer':'transportation',filter:cl(['motorway','trunk']),paint:{'line-color':'#f7cf4a','line-width':W(.9,4.2,17)}}]};
+  {id:'bg',type:'background',paint:{'background-color':'#271548'}},
+  {id:'verde',type:'fill',source:'o','source-layer':'landcover',filter:cl(['grass','wood']),paint:{'fill-color':'#1d5a5c'}},
+  {id:'parque',type:'fill',source:'o','source-layer':'park',paint:{'fill-color':'#1d5a5c'}},
+  {id:'arena',type:'fill',source:'o','source-layer':'landcover',filter:cl(['sand']),paint:{'fill-color':'#6b4a5e'}},
+  {id:'agua',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#0f8fb0'}},
+  {id:'edif',type:'fill',source:'o','source-layer':'building',minzoom:14,paint:{'fill-color':'#3b2466'}},
+  {id:'calle',type:'line',source:'o','source-layer':'transportation',filter:cl(['minor','service','track']),layout:{'line-cap':'round'},paint:{'line-color':'#62448f','line-width':W(.2,1.6,8)}},
+  {id:'calle2',type:'line',source:'o','source-layer':'transportation',filter:cl(['primary','secondary','tertiary']),layout:{'line-cap':'round'},paint:{'line-color':'#b060c0','line-width':W(.6,3.2,14)}},
+  {id:'via-b',type:'line',source:'o','source-layer':'transportation',filter:cl(['motorway','trunk']),paint:{'line-color':'#a8286a','line-width':W(1.4,6,22)}},
+  {id:'via',type:'line',source:'o','source-layer':'transportation',filter:cl(['motorway','trunk']),paint:{'line-color':'#ff8a5c','line-width':W(.9,4.2,17)}}]};
 
 function entrar(){
   $('#ob').hidden=true;$('#app').hidden=false;
@@ -181,7 +209,14 @@ async function poll(){if(document.hidden||!ses||placing)return;try{P=(await api(
 const mi=()=>P.miembros.find(m=>m.id==ses.id),otro=()=>P.miembros.find(m=>m.id!=ses.id),mb=id=>P.miembros.find(m=>m.id==id);
 const paraTxt=m=>m.para=='ambos'?'Los dos':m.para=='cualquiera'?'Cualquiera de los dos':mb(m.para)?.nombre||'';
 
+let hechas=null;
+function celebra(m){$('#win')?.remove();const w=document.createElement('div');w.id='win';w.setAttribute('role','status');
+  w.innerHTML=`<b>Misión<br>superada</b><span>${esc(m.titulo)}<br>+${PTS[m.tipo]} ♥</span>`+Array.from({length:18},()=>`<i style="left:${Math.random()*95}%;font-size:${1+Math.random()*2}rem;animation-delay:${Math.random()*.6}s">♥</i>`).join('');
+  document.body.append(w);navigator.vibrate?.([60,40,120]);setTimeout(()=>w.remove(),3000)}
 function render(){
+  const ya=[...P.misiones,...P.hist].filter(m=>m.hecha);
+  if(hechas){const n=ya.find(m=>!hechas.has(m.id));if(n){cierra();celebra(n)}}
+  hechas=new Set(ya.map(m=>m.id));
   $('#sc').innerHTML=P.miembros.map(m=>`<span class="${m.id==ses.id?'me':''}">${ic(m.avatar)} ${esc(m.nombre)} <b>♥ ${P.pts[m.id]||0}</b></span>`).join('')+(P.miembros.length<2?'<span class="su">Esperando a tu pareja…</span>':'');
   $('#cd').textContent=P.code;
   const ids=new Set(P.misiones.map(m=>m.id));
