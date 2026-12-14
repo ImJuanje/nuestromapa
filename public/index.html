@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Nuestro Mapa</title>
 <meta name="theme-color" content="#0e0e14">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -35,7 +35,7 @@ label{font-size:.8rem;color:var(--su);font-weight:700;text-transform:uppercase;l
 .cod{font-weight:900;letter-spacing:.12em;color:var(--prin);cursor:pointer}
 .fab{position:absolute;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:3;width:58px;height:58px;border-radius:50%;font-size:2rem;padding:0;box-shadow:0 6px 20px #0008}
 .mk{width:42px;height:42px;border-radius:50%;background:#14141c;border:3px solid var(--c);display:grid;place-items:center;font-size:1.25rem;box-shadow:0 3px 10px #0007;cursor:pointer}
-.mk.done{filter:grayscale(1) opacity(.55)}.mk.draft{animation:p 1s infinite alternate}@keyframes p{to{transform:scale(1.18)}}
+.mk.done{filter:grayscale(1) opacity(.55)}.mk.draft{animation:p 1s infinite alternate}
 .card,.sheet{position:absolute;left:.6rem;right:.6rem;bottom:calc(.8rem + env(safe-area-inset-bottom));z-index:4;max-width:440px;background:var(--card);border:1px solid var(--li);border-top:4px solid var(--c,var(--rel));border-radius:12px;padding:1rem;box-shadow:0 10px 40px #000a;backdrop-filter:blur(6px)}
 .sheet{max-height:82dvh;overflow:auto}
 .card .t{display:flex;gap:.6rem;align-items:center;margin-bottom:.5rem}.card .t i{font-size:1.7rem;font-style:normal;background:#22222e;border-radius:8px;width:44px;height:44px;display:grid;place-items:center}
@@ -45,6 +45,18 @@ label{font-size:.8rem;color:var(--su);font-weight:700;text-transform:uppercase;l
 #banner{position:absolute;top:calc(4.2rem + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;background:var(--prin);color:#1a1405;font-weight:800;padding:.6rem 1rem;border-radius:99px;display:flex;gap:.8rem;align-items:center;white-space:nowrap}
 #banner button{padding:.2rem .7rem;background:#1a1405;color:#fff}
 .maplibregl-ctrl-attrib{font-size:10px}
+.av{display:block}
+button{min-height:44px;touch-action:manipulation}input,select,textarea{font-size:16px}
+.sheet{left:0;right:0;bottom:0;margin:auto;max-width:480px;border-radius:18px 18px 0 0;padding-bottom:calc(1rem + env(safe-area-inset-bottom));max-height:85dvh;overscroll-behavior:contain}
+.hud .sc{overflow-x:auto;gap:.8rem}.sc span{display:flex;gap:.35rem;align-items:center}.sc .me{cursor:pointer}
+#banner{width:max-content;max-width:94%;white-space:normal;border-radius:14px}
+.ic{width:28px;height:28px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;flex:none}.ic svg,.ic img{width:100%;height:100%;object-fit:cover}
+.mk{width:52px;height:52px;background:none;border:0;box-shadow:none;display:block}
+.pin{position:relative;width:52px;height:52px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--c);box-shadow:0 3px 10px #0008}
+.in{position:absolute;inset:4px;transform:rotate(45deg);display:flex;justify-content:center;align-items:center;background:#14141c;border-radius:50%;font-size:1.3rem}
+.in .ic{width:100%;height:100%}.in .ic+.ic{margin-left:-55%}.in .ic:first-child:nth-last-child(2),.in .ic+.ic{width:70%;height:70%}
+.mk.done .pin{filter:grayscale(1) opacity(.55)}.mk.draft .pin{animation:p .8s infinite alternate}@keyframes p{to{translate:0 -7px}}
+.ed{display:flex;gap:.8rem;align-items:center}.ed>.ic{width:84px;height:84px;border:3px solid var(--rel)}.ed>div{display:flex;flex-wrap:wrap;gap:.4rem;flex:1}.ed button{padding:.3rem .6rem;font-size:.85rem}
 </style></head><body>
 
 <div id="ob">
@@ -69,10 +81,13 @@ label{font-size:.8rem;color:var(--su);font-weight:700;text-transform:uppercase;l
     <label for="ti">Título</label><input id="ti" maxlength="60" placeholder="Ej: Lleva la moto al taller">
     <label for="de">Descripción</label><textarea id="de" rows="2" maxlength="300"></textarea>
     <label for="pa">¿Para quién?</label><select id="pa"></select>
-    <button class="g" id="pl" type="button" style="width:100%;margin-bottom:.8rem">📍 Colocar en el mapa</button>
+    <label for="lq">¿Dónde?</label><input id="lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Bar, parque, calle…">
+    <div class="res" id="lres"></div>
+    <button class="g" id="pl" type="button" style="width:100%;margin-bottom:.8rem">📍 Tocar en el mapa</button>
     <p class="su" id="pls" style="margin:-.3rem 0 .8rem"></p>
     <div class="row"><button class="g" id="sc2">Cancelar</button><button id="mk">Crear misión</button></div>
   </div>
+  <div class="sheet" id="avs" hidden><label>Tu avatar</label><div id="av2"></div><div class="row"><button class="g" id="avx">Cancelar</button><button id="avok">Guardar</button></div></div>
   <button class="fab" id="fab" aria-label="Nueva misión">+</button>
 </div>
 
@@ -80,17 +95,37 @@ label{font-size:.8rem;color:var(--su);font-weight:700;text-transform:uppercase;l
 <script>
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIPOS={rel:{n:'Relación',c:'#ff3d8b',g:'♥'},prin:{n:'Principal',c:'#ffc21a',g:'★'},sec:{n:'Secundaria',c:'#31d0e0',g:'●'}};
-const PTS={rel:3,prin:2,sec:1},AVS=['😎','🧔','👩','🧑','🦊','🐻','🐱','🌹'];
+const PTS={rel:3,prin:2,sec:1};
+const PIEL=['#ffd9b8','#f1c27d','#c68642','#8d5524','#5c3a21'],PELO=['#2b1b12','#6b3e26','#d9a441','#b8412f','#8e8e99','#7b4dff'],FONDO=['#ff3d8b','#ffc21a','#31d0e0','#7be07b','#9b7bff','#e8e9ec'];
+const PEIN=['',
+ '<path d="M27 46Q25 17 50 17T73 46Q62 30 50 32T27 46Z"/>',
+ '<path d="M24 78Q17 16 50 16T76 78L68 76Q76 40 56 29Q45 40 30 42Q27 58 32 76Z"/>',
+ '<circle cx="31" cy="35" r="11"/><circle cx="42" cy="25" r="12"/><circle cx="58" cy="25" r="12"/><circle cx="69" cy="35" r="11"/>',
+ '<circle cx="50" cy="14" r="10"/><path d="M27 46Q26 20 50 20T73 46Q62 32 50 32T27 46Z"/>'];
+const EXTRA=['','<g fill="none" stroke="#14141c" stroke-width="3"><circle cx="40" cy="50" r="8"/><circle cx="60" cy="50" r="8"/><path d="M48 50h4"/></g>','<path fill="#14141c" d="M29 45h19v8q-10 8-19-2zM52 45h19v6q-9 10-19 2z"/><path stroke="#14141c" stroke-width="3" d="M46 47h8"/>','<path fill="#4a3020" d="M30 58Q33 84 50 84T70 58Q60 72 50 68T30 58Z"/>','<path fill="#ff3d8b" d="M50 24L34 14v18zM50 24L66 14v18z"/>'];
+const PARTES=[['Piel',PIEL.length],['Peinado',PEIN.length],['Color de pelo',PELO.length],['Accesorio',EXTRA.length],['Fondo',FONDO.length]];
+function ic(v){v=String(v??'');let h;
+  if(v.startsWith('data:image/jpeg'))h=`<img alt="" src="${esc(v)}">`;
+  else if(v.startsWith('a:')){const [p,e,c,x,f]=v.slice(2).split(',').map(Number);
+    h=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${FONDO[f]}"/><path fill="#22222e" d="M18 100q4-24 32-24t32 24z"/><ellipse cx="50" cy="51" rx="24" ry="27" fill="${PIEL[p]}"/><g fill="#14141c"><circle cx="40" cy="50" r="3"/><circle cx="60" cy="50" r="3"/></g><path d="M41 64q9 7 18 0" fill="none" stroke="#14141c" stroke-width="3" stroke-linecap="round"/><g fill="${PELO[c]}">${PEIN[e]||''}</g>${EXTRA[x]||''}</svg>`}
+  else h=esc(v);
+  return `<span class="ic">${h}</span>`}
+function editor(el,ini,set){let v=ini;
+  const pinta=()=>{el.innerHTML=`<div class="ed">${ic(v)}<div>${PARTES.map((p,i)=>`<button type="button" class="g" data-i="${i}">${p[0]} ›</button>`).join('')}<button type="button" class="g" data-i="f">📷 Mi foto</button></div></div><input type="file" accept="image/*" hidden>`;
+    el.querySelector('[type=file]').onchange=async e=>{try{const b=await createImageBitmap(e.target.files[0]),s=Math.min(b.width,b.height),cv=document.createElement('canvas');cv.width=cv.height=96;
+      cv.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,96,96);v=cv.toDataURL('image/jpeg',.75);set(v);pinta()}catch{alert('No pude leer esa foto. Prueba con otra.')}}};
+  el.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=b.dataset.i;if(i=='f'){el.querySelector('[type=file]').click();return}
+    const n=v.startsWith('a:')?v.slice(2).split(',').map(Number):[0,1,0,0,0];n[i]=(n[i]+1)%PARTES[i][1];v='a:'+n;set(v);pinta()};
+  pinta()}
 let ses=JSON.parse(localStorage.getItem('nm.ses')||'null'),P=null,map=null,mks={},sel=null,draft=null,dm=null,tipo='rel';
-let modo='crear',avatar=AVS[0],ciudad=null;
+let modo='crear',avatar='a:0,1,0,0,0',ciudad=null;
 
 async function api(action,d={}){
   const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...(ses?{code:ses.code,id:ses.id,token:ses.token}:{}),...d})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error de conexión');return j}
 
 /* ---------- Entrada ---------- */
-$('#av').innerHTML=AVS.map(a=>`<button class="${a==avatar?'on':''}" data-a="${a}" type="button">${a}</button>`).join('');
-$('#av').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;avatar=b.dataset.a;document.querySelectorAll('#av button').forEach(x=>x.classList.toggle('on',x==b))};
+editor($('#av'),avatar,v=>avatar=v);
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;modo=b.dataset.m;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));$('#f-crear').hidden=modo!='crear';$('#f-unir').hidden=modo!='unir'};
 const fijaCiudad=c=>{ciudad=c;$('#ciu').textContent='📍 '+c.n;$('#res').innerHTML='';$('#err').textContent=''};
@@ -125,21 +160,22 @@ const ESTILO={version:8,sources:{o:{type:'vector',url:'https://tiles.openfreemap
 function entrar(){
   $('#ob').hidden=true;$('#app').hidden=false;
   if(!map){map=new maplibregl.Map({container:'map',style:ESTILO,center:[P.ciudad.lng,P.ciudad.lat],zoom:14,attributionControl:{compact:true}});
-    map.on('click',e=>{if(!placing)cierra()})}
+    map.on('click',e=>{if(placing){pon(e.lngLat.lat,e.lngLat.lng,'Sitio marcado.');vuelve()}else cierra()});
+    map.dragRotate.disable();map.touchZoomRotate.disableRotation()}
   render();setInterval(poll,8000);document.addEventListener('visibilitychange',poll)}
 async function poll(){if(document.hidden||!ses||placing)return;try{P=(await api('estado')).partida;render()}catch{}}
 const mi=()=>P.miembros.find(m=>m.id==ses.id),otro=()=>P.miembros.find(m=>m.id!=ses.id),mb=id=>P.miembros.find(m=>m.id==id);
 const paraTxt=m=>m.para=='ambos'?'Los dos':m.para=='cualquiera'?'Cualquiera de los dos':mb(m.para)?.nombre||'';
 
 function render(){
-  $('#sc').innerHTML=P.miembros.map(m=>`<span>${esc(m.avatar)} ${esc(m.nombre)} <b>♥ ${P.pts[m.id]||0}</b></span>`).join('')+(P.miembros.length<2?'<span class="su">Esperando a tu pareja…</span>':'');
+  $('#sc').innerHTML=P.miembros.map(m=>`<span class="${m.id==ses.id?'me':''}">${ic(m.avatar)} ${esc(m.nombre)} <b>♥ ${P.pts[m.id]||0}</b></span>`).join('')+(P.miembros.length<2?'<span class="su">Esperando a tu pareja…</span>':'');
   $('#cd').textContent=P.code;
   const ids=new Set(P.misiones.map(m=>m.id));
   for(const id in mks)if(!ids.has(id)){mks[id].remove();delete mks[id]}
-  for(const m of P.misiones){const t=TIPOS[m.tipo],pm=mb(m.para),lab=pm?pm.avatar:m.para=='ambos'?'👥':t.g;
+  for(const m of P.misiones){const t=TIPOS[m.tipo],pm=mb(m.para),lab=pm?ic(pm.avatar):m.para=='ambos'?P.miembros.map(x=>ic(x.avatar)).join(''):t.g;
     let k=mks[m.id];if(!k){const el=document.createElement('div');el.onclick=e=>{e.stopPropagation();abre(m.id)};
-      k=mks[m.id]=new maplibregl.Marker({element:el}).setLngLat([m.lng,m.lat]).addTo(map)}
-    const el=k.getElement();el.className='mk'+(m.hecha?' done':'');el.style.setProperty('--c',t.c);el.textContent=lab}
+      k=mks[m.id]=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([m.lng,m.lat]).addTo(map)}
+    const el=k.getElement();el.classList.add('mk');el.classList.toggle('done',m.hecha);el.style.setProperty('--c',t.c);el.innerHTML=pin(lab)}
   if(sel)abre(sel)}
 
 function abre(id){const m=P.misiones.find(x=>x.id==id);if(!m){cierra();return}
@@ -161,16 +197,37 @@ function pintaTipos(){$('#tp').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<bu
   $('#pa').innerHTML=`<option value="${mi().id}">Yo (${esc(mi().nombre)})</option>`+(otro()?`<option value="${otro().id}">${esc(otro().nombre)}</option>`:'')+'<option value="ambos">Los dos</option><option value="cualquiera">Cualquiera de los dos</option>';
   $('#pa').value=paraDef(tipo)}
 $('#tp').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tipo=b.dataset.t;pintaTipos()}};
-$('#fab').onclick=()=>{cierra();draft=null;quitaDraft();$('#ti').value=$('#de').value='';tipo='rel';pintaTipos();$('#pls').textContent='Si no la colocas, irá al centro del mapa.';$('#sheet').hidden=false;$('#fab').hidden=true};
+$('#fab').onclick=()=>{cierra();draft=null;quitaDraft();$('#ti').value=$('#de').value=$('#lq').value='';$('#lres').innerHTML='';tipo='rel';pintaTipos();$('#pls').textContent='Si no la colocas, irá al centro del mapa.';$('#sheet').hidden=false;$('#fab').hidden=true};
 const cierraForm=()=>{$('#sheet').hidden=true;$('#fab').hidden=false;quitaDraft()};
 const quitaDraft=()=>{dm?.remove();dm=null};
 $('#sc2').onclick=cierraForm;
-$('#pl').onclick=()=>{placing=true;$('#sheet').hidden=true;$('#banner').hidden=false;
-  map.once('click',e=>{if(!placing)return;draft={lat:e.lngLat.lat,lng:e.lngLat.lng};quitaDraft();
-    const el=document.createElement('div');el.className='mk draft';el.style.setProperty('--c',TIPOS[tipo].c);el.textContent=TIPOS[tipo].g;
-    dm=new maplibregl.Marker({element:el}).setLngLat([draft.lng,draft.lat]).addTo(map);
-    placing=false;$('#banner').hidden=true;$('#sheet').hidden=false;$('#pls').textContent='📍 Misión colocada en el mapa.'})};
-$('#cx').onclick=()=>{placing=false;$('#banner').hidden=true;$('#sheet').hidden=false};
+const pin=h=>`<div class="pin"><div class="in">${h}</div></div>`;
+function pon(lat,lng,txt){draft={lat,lng};quitaDraft();
+  const el=document.createElement('div');el.className='mk draft';el.style.setProperty('--c',TIPOS[tipo].c);el.innerHTML=pin(TIPOS[tipo].g);
+  dm=new maplibregl.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat([lng,lat]).addTo(map);
+  dm.on('dragend',()=>{const p=dm.getLngLat();draft={lat:p.lat,lng:p.lng};$('#pls').textContent='📍 Sitio ajustado a mano.'});
+  map.easeTo({center:[lng,lat],zoom:Math.max(map.getZoom(),15.5),offset:[0,-innerHeight*.3]});
+  $('#pls').textContent='📍 '+txt+' Puedes arrastrar el pin.'}
+const vuelve=()=>{placing=false;$('#banner').hidden=true;$('#sheet').hidden=false};
+$('#pl').onclick=()=>{placing=true;$('#sheet').hidden=true;$('#banner').hidden=false};
+$('#cx').onclick=vuelve;
+let tl,ctl,hits=[];
+async function busca(){const q=$('#lq').value.trim();ctl?.abort();if(q.length<3){$('#lres').innerHTML='';return}
+  ctl=new AbortController();const c=map.getCenter();
+  try{const r=await(await fetch(`https://photon.komoot.io/api/?limit=5&lat=${c.lat}&lon=${c.lng}&q=${encodeURIComponent(q)}`,{signal:ctl.signal})).json();
+    hits=r.features.map(f=>{const p=f.properties,calle=[p.street,p.housenumber].filter(Boolean).join(' ');
+      return{n:p.name||calle||q,d:[p.name&&calle,p.city||p.county].filter(Boolean).join(', '),lng:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]}});
+    $('#lres').innerHTML=hits.length?hits.map((h,i)=>`<button type="button" data-i="${i}">${esc(h.n)}<br><small class="su">${esc(h.d)}</small></button>`).join(''):'<p class="su">Sin resultados. Prueba otro nombre o toca en el mapa.</p>'}
+  catch(e){if(e.name!='AbortError')$('#lres').innerHTML='<p class="su">No se pudo buscar. Toca en el mapa.</p>'}}
+$('#lq').oninput=()=>{clearTimeout(tl);tl=setTimeout(busca,350)};
+$('#lq').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(tl);busca()}};
+$('#lres').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const h=hits[b.dataset.i];
+  $('#lq').value=h.n;$('#lres').innerHTML='';$('#lq').blur();if(!$('#ti').value)$('#ti').value=h.n.slice(0,60);pon(h.lat,h.lng,h.n+'.')};
+let nuevo;
+$('#sc').onclick=e=>{if(!e.target.closest('.me')||placing||!$('#sheet').hidden)return;cierra();nuevo=mi().avatar;editor($('#av2'),nuevo,v=>nuevo=v);$('#avs').hidden=false;$('#fab').hidden=true};
+const cierraAv=()=>{$('#avs').hidden=true;$('#fab').hidden=false};
+$('#avx').onclick=cierraAv;
+$('#avok').onclick=async()=>{try{P=(await api('avatar',{avatar:nuevo})).partida;cierraAv();render()}catch(e){alert(e.message)}};
 $('#mk').onclick=async()=>{const titulo=$('#ti').value.trim();if(!titulo){$('#ti').focus();return}
   const c=map.getCenter(),p=draft||{lat:c.lat,lng:c.lng};
   try{P=(await api('mision',{mision:{tipo,titulo,desc:$('#de').value.trim(),para:$('#pa').value,lat:p.lat,lng:p.lng}})).partida;draft=null;cierraForm();render()}catch(e){alert(e.message)}};

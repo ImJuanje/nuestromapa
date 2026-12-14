@@ -12,6 +12,7 @@ const txt = (v, n) => String(v ?? '').trim().slice(0, n);
 const num = v => (v !== '' && v != null && Number.isFinite(+v) ? +v : null);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const pub = p => ({ code: p.code, ciudad: p.ciudad, miembros: p.miembros.map(({ token, ...m }) => m), misiones: p.misiones, pts: p.pts });
+const av = v => { const a = String(v ?? ''); return /^a:\d(,\d){4}$/.test(a) || (a.length <= 16000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a)) ? a : 'a:0,0,0,0,0'; };
 const PTS = { rel: 3, prin: 2, sec: 1 };
 
 export default async req => {
@@ -24,7 +25,7 @@ export default async req => {
     if (!nombre || lat === null || lng === null) return json({ error: 'Faltan datos' }, 400);
     let code = rnd(6);
     for (let i = 0; i < 5 && await s.get(code); i++) code = rnd(6);
-    const yo = { id: rnd(8), nombre, avatar: txt(b.avatar, 8), token: rnd(24) };
+    const yo = { id: rnd(8), nombre, avatar: av(b.avatar), token: rnd(24) };
     const p = { code, ciudad: { n: txt(c.n, 60), lat, lng }, miembros: [yo], misiones: [], pts: { [yo.id]: 0 } };
     await s.setJSON(code, p);
     return json({ yo: { id: yo.id, token: yo.token }, partida: pub(p) });
@@ -38,7 +39,7 @@ export default async req => {
     const nombre = txt(b.nombre, 20);
     if (!nombre) return json({ error: 'Falta tu nombre' }, 400);
     if (p.miembros.length >= 2) return json({ error: 'Esa partida ya está completa' }, 409);
-    const yo = { id: rnd(8), nombre, avatar: txt(b.avatar, 8), token: rnd(24) };
+    const yo = { id: rnd(8), nombre, avatar: av(b.avatar), token: rnd(24) };
     p.miembros.push(yo); p.pts[yo.id] = 0;
     await s.setJSON(code, p);
     return json({ yo: { id: yo.id, token: yo.token }, partida: pub(p) });
@@ -49,7 +50,9 @@ export default async req => {
 
   if (act === 'estado') return json({ partida: pub(p) });
 
-  if (act === 'mision') {
+  if (act === 'avatar') {
+    yo.avatar = av(b.avatar);
+  } else if (act === 'mision') {
     const m = b.mision || {};
     const tipo = PTS[m.tipo] ? m.tipo : null, titulo = txt(m.titulo, 60);
     const lat = num(m.lat), lng = num(m.lng);
