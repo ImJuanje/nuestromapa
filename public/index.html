@@ -57,7 +57,12 @@ button{min-height:44px;touch-action:manipulation}input,select,textarea{font-size
 .in .ic{width:100%;height:100%}.in .ic+.ic{margin-left:-55%}.in .ic:first-child:nth-last-child(2),.in .ic+.ic{width:70%;height:70%}
 .mk.done .pin{filter:grayscale(1) opacity(.55)}.mk.draft .pin{animation:p .8s infinite alternate}@keyframes p{to{translate:0 -7px}}
 .ed{display:flex;gap:.8rem;align-items:center}.ed>.ic{width:84px;height:84px;border:3px solid var(--rel)}.ed>div{display:flex;flex-wrap:wrap;gap:.4rem;flex:1}.ed button{padding:.3rem .6rem;font-size:.85rem}
+dialog{width:min(88vw,340px);background:#14141c;color:var(--tx);border:1px solid var(--li);border-top:4px solid var(--rel);border-radius:16px;padding:1.2rem}
+dialog::backdrop{background:#05050aaa;backdrop-filter:blur(3px)}dialog p{margin:0 0 1rem;font-weight:700}
+.quien{display:flex;align-items:center;gap:.5rem}.quien .ic{width:40px;height:40px}.quien .ic+.ic{margin-left:-1rem}
 </style></head><body>
+
+<dialog id="dlg"><p id="dm-t"></p><div class="row"><button class="g" id="dm-no">Cancelar</button><button id="dm-si">Vale</button></div></dialog>
 
 <div id="ob">
   <h1>Nuestro <b>Mapa</b></h1>
@@ -113,10 +118,12 @@ function ic(v){v=String(v??'');let h;
 function editor(el,ini,set){let v=ini;
   const pinta=()=>{el.innerHTML=`<div class="ed">${ic(v)}<div>${PARTES.map((p,i)=>`<button type="button" class="g" data-i="${i}">${p[0]} ›</button>`).join('')}<button type="button" class="g" data-i="f">📷 Mi foto</button></div></div><input type="file" accept="image/*" hidden>`;
     el.querySelector('[type=file]').onchange=async e=>{try{const b=await createImageBitmap(e.target.files[0]),s=Math.min(b.width,b.height),cv=document.createElement('canvas');cv.width=cv.height=96;
-      cv.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,96,96);v=cv.toDataURL('image/jpeg',.75);set(v);pinta()}catch{alert('No pude leer esa foto. Prueba con otra.')}}};
+      cv.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,96,96);v=cv.toDataURL('image/jpeg',.75);set(v);pinta()}catch{modal('No pude leer esa foto. Prueba con otra.')}}};
   el.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=b.dataset.i;if(i=='f'){el.querySelector('[type=file]').click();return}
     const n=v.startsWith('a:')?v.slice(2).split(',').map(Number):[0,1,0,0,0];n[i]=(n[i]+1)%PARTES[i][1];v='a:'+n;set(v);pinta()};
   pinta()}
+function modal(t,si){const d=$('#dlg');$('#dm-t').textContent=t;$('#dm-no').hidden=!si;$('#dm-si').textContent=si||'Vale';d.returnValue='';d.showModal();
+  return new Promise(ok=>{$('#dm-si').onclick=()=>d.close('si');$('#dm-no').onclick=()=>d.close();d.addEventListener('close',()=>ok(d.returnValue=='si'),{once:true})})}
 let ses=JSON.parse(localStorage.getItem('nm.ses')||'null'),P=null,map=null,mks={},sel=null,draft=null,dm=null,tipo='rel';
 let modo='crear',avatar='a:0,1,0,0,0',ciudad=null;
 
@@ -172,22 +179,22 @@ function render(){
   $('#cd').textContent=P.code;
   const ids=new Set(P.misiones.map(m=>m.id));
   for(const id in mks)if(!ids.has(id)){mks[id].remove();delete mks[id]}
-  for(const m of P.misiones){const t=TIPOS[m.tipo],pm=mb(m.para),lab=pm?ic(pm.avatar):m.para=='ambos'?P.miembros.map(x=>ic(x.avatar)).join(''):t.g;
+  for(const m of P.misiones){const t=TIPOS[m.tipo];
     let k=mks[m.id];if(!k){const el=document.createElement('div');el.onclick=e=>{e.stopPropagation();abre(m.id)};
       k=mks[m.id]=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([m.lng,m.lat]).addTo(map)}
-    const el=k.getElement();el.classList.add('mk');el.classList.toggle('done',m.hecha);el.style.setProperty('--c',t.c);el.innerHTML=pin(lab)}
+    const el=k.getElement();el.classList.add('mk');el.classList.toggle('done',m.hecha);el.style.setProperty('--c',t.c);el.innerHTML=pin(t.g)}
   if(sel)abre(sel)}
 
 function abre(id){const m=P.misiones.find(x=>x.id==id);if(!m){cierra();return}
   sel=id;const t=TIPOS[m.tipo],cr=mb(m.creadaPor),c=$('#card');c.hidden=false;c.style.setProperty('--c',t.c);
   const sub=m.tipo=='rel'?`+♥ ${esc(cr?.nombre)} apreciará`:`ⓘ ${esc(paraTxt(m))}`;
   c.innerHTML=`<div class="t"><i>${t.g}</i><div><h3>${esc(m.titulo)}</h3><small class="su">${t.n} · +${PTS[m.tipo]} ♥</small></div></div>
-    <div class="sub">${sub}</div>${m.desc?`<p>${esc(m.desc)}</p>`:'<p></p>'}
+    <div class="sub quien">${(m.tipo=='rel'?[cr]:mb(m.para)?[mb(m.para)]:P.miembros).map(x=>x?ic(x.avatar):'').join('')}<span>${sub}</span></div>${m.desc?`<p>${esc(m.desc)}</p>`:'<p></p>'}
     ${m.hecha?`<p class="su">✔ Hecha por ${esc(mb(m.por)?.nombre)}</p>`:''}
     <div class="row"><button class="g" data-x="borrar">Borrar</button>${m.hecha?'<button class="g" data-x="deshacer">Deshacer</button>':'<button data-x="hecha" style="background:var(--c);color:#14141c">Completada ✔</button>'}</div>`;
   c.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;
-    if(b.dataset.x=='borrar'&&!confirm('¿Borrar esta misión?'))return;
-    try{P=(await api(b.dataset.x,{mid:id})).partida;if(b.dataset.x=='borrar')sel=null;render();if(!sel)cierra()}catch(er){alert(er.message)}}}
+    if(b.dataset.x=='borrar'&&!await modal('¿Borrar esta misión?','Borrar'))return;
+    try{P=(await api(b.dataset.x,{mid:id})).partida;if(b.dataset.x=='borrar')sel=null;render();if(!sel)cierra()}catch(er){modal(er.message)}}}
 function cierra(){sel=null;$('#card').hidden=true}
 
 /* ---------- Nueva misión ---------- */
@@ -227,14 +234,14 @@ let nuevo;
 $('#sc').onclick=e=>{if(!e.target.closest('.me')||placing||!$('#sheet').hidden)return;cierra();nuevo=mi().avatar;editor($('#av2'),nuevo,v=>nuevo=v);$('#avs').hidden=false;$('#fab').hidden=true};
 const cierraAv=()=>{$('#avs').hidden=true;$('#fab').hidden=false};
 $('#avx').onclick=cierraAv;
-$('#avok').onclick=async()=>{try{P=(await api('avatar',{avatar:nuevo})).partida;cierraAv();render()}catch(e){alert(e.message)}};
+$('#avok').onclick=async()=>{try{P=(await api('avatar',{avatar:nuevo})).partida;cierraAv();render()}catch(e){modal(e.message)}};
 $('#mk').onclick=async()=>{const titulo=$('#ti').value.trim();if(!titulo){$('#ti').focus();return}
   const c=map.getCenter(),p=draft||{lat:c.lat,lng:c.lng};
-  try{P=(await api('mision',{mision:{tipo,titulo,desc:$('#de').value.trim(),para:$('#pa').value,lat:p.lat,lng:p.lng}})).partida;draft=null;cierraForm();render()}catch(e){alert(e.message)}};
+  try{P=(await api('mision',{mision:{tipo,titulo,desc:$('#de').value.trim(),para:$('#pa').value,lat:p.lat,lng:p.lng}})).partida;draft=null;cierraForm();render()}catch(e){modal(e.message)}};
 
 /* ---------- Compartir ---------- */
 $('#cd').onclick=async()=>{const t=`Únete a mi partida en Nuestro Mapa: ${location.origin}/?c=${P.code} (código ${P.code})`;
-  try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);alert('Enlace copiado')}}catch{}};
+  try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);modal('Enlace copiado')}}catch{}};
 
 if(ses){api('estado').then(r=>{P=r.partida;entrar()}).catch(e=>{if(/acceso|encontrado/i.test(e.message)){localStorage.removeItem('nm.ses');ses=null}})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
